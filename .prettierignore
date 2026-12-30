@@ -1,0 +1,11 @@
+node_modules
+dist
+.next
+coverage
+package-lock.json
+apps/server/drizzle
+apps/web/public
+test-results
+playwright-report
+next-env.d.ts
+reports/*.json

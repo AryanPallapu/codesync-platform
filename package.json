@@ -1,0 +1,36 @@
+{
+  "name": "codesync-platform",
+  "private": true,
+  "version": "1.0.0",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "dev": "npm run dev -w @codesync/server & npm run dev -w @codesync/worker & npm run dev -w @codesync/web & wait",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "db:migrate": "npm run migrate -w @codesync/server",
+    "db:seed": "npm run seed -w @codesync/server",
+    "bench": "tsx bench/run.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@playwright/test": "1.66.1",
+    "@types/node": "^22.0.0",
+    "@vitest/coverage-v8": "^5.1.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "prettier": "^3.10.0",
+    "tsup": "^8.5.0",
+    "tsx": "^4.23.0",
+    "typescript": "~5.9.0",
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^5.1.0"
+  }
+}
