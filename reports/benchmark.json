@@ -1,0 +1,130 @@
+{
+  "environment": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores": 2,
+    "node": "v22.24.0",
+    "note": "load generator, gateway, server, database, Redis and sandboxes shared this machine"
+  },
+  "target": "every edit delivered, p95 at most 100 ms",
+  "concurrentUsers": 2000,
+  "synchronisation": [
+    {
+      "connections": 100,
+      "connected": 100,
+      "rooms": 20,
+      "editsPerSecond": 80,
+      "deliveriesPerSecond": 320,
+      "delivered": 100,
+      "samples": 4800,
+      "p50Ms": 1.4,
+      "p95Ms": 2.2,
+      "p99Ms": 3.8
+    },
+    {
+      "connections": 500,
+      "connected": 500,
+      "rooms": 100,
+      "editsPerSecond": 399.6,
+      "deliveriesPerSecond": 1598.4,
+      "delivered": 100,
+      "samples": 23976,
+      "p50Ms": 1.4,
+      "p95Ms": 3.7,
+      "p99Ms": 6.9
+    },
+    {
+      "connections": 1000,
+      "connected": 1000,
+      "rooms": 200,
+      "editsPerSecond": 798.4,
+      "deliveriesPerSecond": 3194.1,
+      "delivered": 100,
+      "samples": 47911,
+      "p50Ms": 2.3,
+      "p95Ms": 10.3,
+      "p99Ms": 17.5
+    },
+    {
+      "connections": 1500,
+      "connected": 1500,
+      "rooms": 300,
+      "editsPerSecond": 1188.7,
+      "deliveriesPerSecond": 4757.6,
+      "delivered": 100,
+      "samples": 71364,
+      "p50Ms": 6.8,
+      "p95Ms": 45.7,
+      "p99Ms": 113.6
+    },
+    {
+      "connections": 2000,
+      "connected": 2000,
+      "rooms": 400,
+      "editsPerSecond": 1564.8,
+      "deliveriesPerSecond": 6259.2,
+      "delivered": 100,
+      "samples": 93888,
+      "p50Ms": 22.9,
+      "p95Ms": 87.8,
+      "p99Ms": 132.3
+    },
+    {
+      "connections": 3000,
+      "connected": 3000,
+      "rooms": 600,
+      "editsPerSecond": 2172.8,
+      "deliveriesPerSecond": 8700.5,
+      "delivered": 100,
+      "samples": 130508,
+      "p50Ms": 94.8,
+      "p95Ms": 390,
+      "p99Ms": 619.6
+    }
+  ],
+  "http": {
+    "GET /projects/:id": {
+      "workers": 10,
+      "requestsPerSecond": 370.2,
+      "samples": 1000,
+      "p50Ms": 24.9,
+      "p95Ms": 44.3,
+      "p99Ms": 55.6
+    },
+    "GET /projects/:id/files": {
+      "workers": 10,
+      "requestsPerSecond": 453.1,
+      "samples": 1000,
+      "p50Ms": 20.8,
+      "p95Ms": 35.8,
+      "p99Ms": 52.5
+    },
+    "GET /projects/:id (one client)": {
+      "workers": 1,
+      "requestsPerSecond": 189.5,
+      "samples": 300,
+      "p50Ms": 4.9,
+      "p95Ms": 8.4,
+      "p99Ms": 13.1
+    }
+  },
+  "codeExecution": {
+    "python": {
+      "samples": 20,
+      "p50Ms": 271.5,
+      "p95Ms": 340.3,
+      "p99Ms": 340.3
+    },
+    "javascript": {
+      "samples": 20,
+      "p50Ms": 299.8,
+      "p95Ms": 357.8,
+      "p99Ms": 357.8
+    },
+    "java": {
+      "samples": 20,
+      "p50Ms": 874.6,
+      "p95Ms": 958.1,
+      "p99Ms": 958.1
+    }
+  }
+}
