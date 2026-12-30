@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+**/.next
+**/public/monaco
+**/test
+.git
+.env
+coverage
+docs
+reports
+e2e
+bench

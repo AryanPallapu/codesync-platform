@@ -1,0 +1,24 @@
+{
+	admin off
+}
+
+:8080 {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		# Next.js bootstraps with inline scripts; Monaco styles inline and uses blob workers.
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' ws: wss:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+	}
+
+	# Finds every server replica: docker compose up --scale server=3
+	@server path /api/* /ws/*
+	reverse_proxy @server {
+		dynamic a server 4000 {
+			refresh 5s
+		}
+	}
+
+	reverse_proxy web:3000
+}
