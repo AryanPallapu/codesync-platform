@@ -23,6 +23,7 @@ export function Workspace({ projectId, user }: { projectId: string; user: User }
   const project = useQuery(queries.project(projectId));
   const files = useQuery(queries.files(projectId));
   const runs = useQuery(queries.runs(projectId));
+  const features = useQuery(queries.features);
   const room = useRoom(projectId, user);
   const cache = useQueryClient();
 
@@ -35,7 +36,8 @@ export function Workspace({ projectId, user }: { projectId: string; user: User }
   const file = files.data?.find((f) => f.id === picked) ?? files.data?.[0] ?? null;
   const fileId = file?.id ?? null;
   const canEdit = !!project.data && hasRole(project.data.role, 'editor');
-  const canRun = canEdit && !!file && runnableLanguage(file.path) !== null;
+  const runningOff = features.data?.codeExecution === false;
+  const canRun = canEdit && !runningOff && !!file && runnableLanguage(file.path) !== null;
 
   const openFile = room?.openFile;
   useEffect(() => openFile?.(fileId), [openFile, fileId]);
@@ -123,7 +125,11 @@ export function Workspace({ projectId, user }: { projectId: string; user: User }
                 className="button button-primary ml-auto"
                 disabled={!canRun || run.isPending}
                 title={
-                  canRun ? 'Run (Ctrl or Cmd + Enter)' : 'Open a .py, .js or .java file to run it'
+                  runningOff
+                    ? 'Running code is turned off in this demo'
+                    : canRun
+                      ? 'Run (Ctrl or Cmd + Enter)'
+                      : 'Open a .py, .js or .java file to run it'
                 }
                 onClick={onRun}
               >
@@ -150,6 +156,7 @@ export function Workspace({ projectId, user }: { projectId: string; user: User }
           </div>
           <div className="min-h-0 border-t border-line">
             <RunPanel
+              runningOff={runningOff}
               runs={runs.data ?? []}
               error={run.error ?? runs.error}
               stdin={stdin}

@@ -1,4 +1,5 @@
 import type {
+  Features,
   Member,
   Project,
   ProjectFile,
@@ -31,6 +32,11 @@ export const queries = {
         if (error instanceof ApiError && error.status === 401) return null;
         throw error;
       }),
+  }),
+  features: queryOptions({
+    queryKey: ['features'],
+    staleTime: Infinity,
+    queryFn: () => api<Features>('GET', '/features'),
   }),
   projects: queryOptions({
     queryKey: keys.projects,

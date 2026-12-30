@@ -1,6 +1,7 @@
 /** Every HTTP endpoint. Handlers check access, call a service, and shape the response. */
 import {
   credentialsSchema,
+  featuresSchema,
   fileSchema,
   memberSchema,
   pathSchema,
@@ -20,7 +21,8 @@ import { z } from 'zod';
 import { SESSION_SECONDS, type AuthService } from './auth/service.ts';
 import type { Config } from './config.ts';
 import { GitHubRepo } from './github/client.ts';
-import { unauthorized } from './lib/errors.ts';
+import { forbidden, unauthorized } from './lib/errors.ts';
+import { EXAMPLE_FILES, EXAMPLE_NAME } from './projects/example.ts';
 import type { ProjectService } from './projects/service.ts';
 import type { RunService } from './runs/service.ts';
 
@@ -75,6 +77,27 @@ export function registerRoutes(root: FastifyInstance, services: Services): void 
   };
 
   // --- Accounts ---
+
+  app.get(
+    '/api/features',
+    { schema: { tags: ['auth'], response: { 200: featuresSchema } } },
+    async () => ({
+      codeExecution: config.CODE_EXECUTION === 'on',
+      guests: config.GUEST_ACCOUNTS === 'on',
+    }),
+  );
+
+  if (config.GUEST_ACCOUNTS === 'on') {
+    app.post(
+      '/api/auth/guest',
+      { config: authLimit, schema: { tags: ['auth'], response: { 201: userSchema } } },
+      async (_request, reply) => {
+        const user = await auth.createGuest();
+        await projects.create(user.id, EXAMPLE_NAME, EXAMPLE_FILES);
+        return reply.code(201).send(await signIn(reply, user));
+      },
+    );
+  }
 
   app.post(
     '/api/auth/register',
@@ -410,6 +433,7 @@ export function registerRoutes(root: FastifyInstance, services: Services): void 
       const { projectId } = request.params;
       const user = currentUser(request);
       await projects.requireRole(user.id, projectId, 'editor');
+      if (config.CODE_EXECUTION === 'off') throw forbidden('Running code is turned off here');
       const { fileId, stdin } = request.body;
       return reply.code(202).send(await runs.start(projectId, user, fileId, stdin));
     },

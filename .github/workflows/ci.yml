@@ -68,3 +68,23 @@ jobs:
         with:
           name: playwright-report
           path: playwright-report
+
+  demo:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: docker build -f deploy/Dockerfile -t demo .
+      - name: Start it with the memory of a free server
+        run: |
+          docker run -d --name demo -m 512m --memory-swap 512m -p 8080:8080 demo
+          curl --fail -sS --retry 60 --retry-delay 2 --retry-all-errors http://localhost:8080/api/features
+      - run: npx playwright test e2e/demo.spec.ts
+      - if: failure()
+        run: docker logs demo

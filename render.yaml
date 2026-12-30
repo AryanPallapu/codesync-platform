@@ -1,0 +1,10 @@
+# One-click demo on Render's free plan: New > Blueprint > this repository.
+services:
+  - type: web
+    name: codesync
+    runtime: docker
+    plan: free
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/features
+    autoDeployTrigger: checksPass

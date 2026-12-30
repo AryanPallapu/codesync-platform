@@ -61,6 +61,10 @@ export const registerSchema = credentialsSchema.extend({
   password: z.string().min(10, 'Use at least 10 characters').max(200),
 });
 
+/** What this installation offers. */
+export const featuresSchema = z.object({ codeExecution: z.boolean(), guests: z.boolean() });
+export type Features = z.infer<typeof featuresSchema>;
+
 export const userSchema = z.object({ id: z.uuid(), email: z.string(), name: z.string() });
 export type User = z.infer<typeof userSchema>;
 

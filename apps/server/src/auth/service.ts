@@ -1,3 +1,4 @@
+import { randomInt, randomUUID } from 'node:crypto';
 import { hash, verify } from '@node-rs/argon2';
 import type { User } from '@codesync/shared';
 import { and, eq, gt, lt, sql } from 'drizzle-orm';
@@ -28,6 +29,15 @@ export class AuthService {
       if (isUniqueViolation(error)) throw conflict('An account with this email already exists');
       throw error;
     }
+  }
+
+  /** An account nobody can sign in to again: its password is random and never shown. */
+  async createGuest(): Promise<User> {
+    return this.register({
+      email: `${randomUUID()}@guest.invalid`,
+      name: `Guest ${randomInt(100, 1000)}`,
+      password: newToken(),
+    });
   }
 
   async authenticate(email: string, password: string): Promise<User> {

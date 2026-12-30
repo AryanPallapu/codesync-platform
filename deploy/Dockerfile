@@ -53,3 +53,32 @@ EXPOSE 3000
 HEALTHCHECK --interval=5s --timeout=3s --start-period=15s \
   CMD ["node", "-e", "fetch('http://localhost:3000/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 CMD ["node", "apps/web/server.js"]
+
+# The hosted demo: everything but the worker in one container, for hosts that offer a
+# single small one. Last, because Render builds the final stage. The database is created
+# at build time and starts afresh whenever the container does.
+FROM base AS demo
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql redis-server \
+  && rm -rf /var/lib/apt/lists/* \
+  && ln -s /usr/lib/postgresql/*/bin/* /usr/local/bin/
+COPY --from=caddy:2-alpine /usr/bin/caddy /usr/local/bin/caddy
+COPY --from=web /app ./
+COPY --from=server /app/node_modules server/node_modules
+COPY --from=server /app/apps/server server/apps/server
+COPY deploy/demo ./demo
+USER node
+ENV PGDATA=/home/node/pgdata \
+  DATABASE_URL=postgresql://node@localhost/codesync?host=/tmp \
+  REDIS_URL=redis://127.0.0.1:6379 \
+  CODE_EXECUTION=off \
+  GUEST_ACCOUNTS=on \
+  TRUSTED_PROXIES=0 \
+  LOG_LEVEL=warn
+RUN initdb --auth=trust >/dev/null \
+  && printf "listen_addresses = ''\nunix_socket_directories = '/tmp'\nshared_buffers = 16MB\nmax_connections = 30\nfsync = off\n" >> "$PGDATA/postgresql.conf" \
+  && pg_ctl -w start >/dev/null \
+  && createdb -h /tmp codesync \
+  && node server/apps/server/dist/db/migrate.js \
+  && pg_ctl -w -m fast stop
+EXPOSE 8080
+CMD ["demo/start.sh"]

@@ -1,10 +1,10 @@
 'use client';
 
 import type { User } from '@codesync/shared';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api } from '@/lib/api';
-import { keys } from '@/lib/queries';
+import { keys, queries as fetches } from '@/lib/queries';
 import { Demo } from './demo';
 import { Field, Problem, ThemeToggle, Wordmark } from './ui';
 
@@ -14,6 +14,12 @@ export function SignIn({ notice }: { notice?: string }) {
   const submit = useMutation({
     mutationFn: (form: FormData) =>
       api<User>('POST', creating ? '/auth/register' : '/auth/login', Object.fromEntries(form)),
+    onSuccess: (user) => queries.setQueryData(keys.me, user),
+  });
+
+  const features = useQuery(fetches.features);
+  const visit = useMutation({
+    mutationFn: () => api<User>('POST', '/auth/guest'),
     onSuccess: (user) => queries.setQueryData(keys.me, user),
   });
 
@@ -37,46 +43,73 @@ export function SignIn({ notice }: { notice?: string }) {
         <div className="self-end">
           <ThemeToggle />
         </div>
-        <form
-          className="m-auto w-full max-w-sm space-y-4 py-8"
-          onSubmit={(event) => {
-            event.preventDefault();
-            submit.mutate(new FormData(event.currentTarget));
-          }}
-        >
-          <h2 className="text-2xl font-bold">{creating ? 'Create an account' : 'Sign in'}</h2>
-          {notice && <p className="text-muted">{notice}</p>}
-          {creating && (
-            <Field label="Name" name="name" autoComplete="name" required maxLength={60} />
+        <div className="m-auto w-full max-w-sm py-8">
+          {features.data?.guests && (
+            <div className="mb-8 space-y-3 border-b border-line pb-8">
+              <h2 className="text-2xl font-bold">Try it now</h2>
+              <p className="text-muted">
+                {notice
+                  ? 'You have been invited to a project. No account needed.'
+                  : 'No account needed. To see two people at once, share the project and open the link in a private window.'}
+              </p>
+              <Problem error={visit.error} />
+              <button
+                type="button"
+                className="button button-primary min-h-11 w-full"
+                disabled={visit.isPending}
+                onClick={() => visit.mutate()}
+              >
+                Continue as a guest
+              </button>
+              <p className="text-sm text-muted">
+                This is a demo: accounts and projects are deleted whenever it restarts.
+              </p>
+            </div>
           )}
-          <Field label="Email" name="email" type="email" autoComplete="email" required />
-          <Field
-            label="Password"
-            name="password"
-            type="password"
-            required
-            minLength={creating ? 10 : undefined}
-            autoComplete={creating ? 'new-password' : 'current-password'}
-            hint={creating ? 'At least 10 characters' : undefined}
-          />
-          <Problem error={submit.error} />
-          <button className="button button-primary min-h-11 w-full" disabled={submit.isPending}>
-            {creating ? 'Create account' : 'Sign in'}
-          </button>
-          <p className="text-muted">
-            {creating ? 'Already have an account?' : 'New here?'}{' '}
+          <form
+            className="space-y-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              submit.mutate(new FormData(event.currentTarget));
+            }}
+          >
+            <h2 className="text-2xl font-bold">{creating ? 'Create an account' : 'Sign in'}</h2>
+            {notice && <p className="text-muted">{notice}</p>}
+            {creating && (
+              <Field label="Name" name="name" autoComplete="name" required maxLength={60} />
+            )}
+            <Field label="Email" name="email" type="email" autoComplete="email" required />
+            <Field
+              label="Password"
+              name="password"
+              type="password"
+              required
+              minLength={creating ? 10 : undefined}
+              autoComplete={creating ? 'new-password' : 'current-password'}
+              hint={creating ? 'At least 10 characters' : undefined}
+            />
+            <Problem error={submit.error} />
             <button
-              type="button"
-              className="font-semibold text-action underline underline-offset-4"
-              onClick={() => {
-                setCreating(!creating);
-                submit.reset();
-              }}
+              className={`button min-h-11 w-full ${features.data?.guests ? '' : 'button-primary'}`}
+              disabled={submit.isPending}
             >
-              {creating ? 'Sign in' : 'Create an account'}
+              {creating ? 'Create account' : 'Sign in'}
             </button>
-          </p>
-        </form>
+            <p className="text-muted">
+              {creating ? 'Already have an account?' : 'New here?'}{' '}
+              <button
+                type="button"
+                className="font-semibold text-action underline underline-offset-4"
+                onClick={() => {
+                  setCreating(!creating);
+                  submit.reset();
+                }}
+              >
+                {creating ? 'Sign in' : 'Create an account'}
+              </button>
+            </p>
+          </form>
+        </div>
       </section>
     </div>
   );

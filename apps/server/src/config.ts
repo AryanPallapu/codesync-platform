@@ -12,6 +12,10 @@ const schema = z.object({
    * for that many hops; trusting more would let anyone dodge the rate limits.
    */
   TRUSTED_PROXIES: z.coerce.number().int().min(0).default(0),
+  /** Turn off where there is no worker, such as on a host without Docker. */
+  CODE_EXECUTION: z.enum(['on', 'off']).default('on'),
+  /** Let visitors in without an account, each with an example project. For public demos. */
+  GUEST_ACCOUNTS: z.enum(['on', 'off']).default('off'),
   LOG_LEVEL: z.string().default('info'),
   /** Overridden by tests, which use a local stand-in. */
   GITHUB_API_URL: z.url().default('https://api.github.com'),

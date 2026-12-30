@@ -4,7 +4,7 @@
 
 A collaborative code editor. Several people edit the same files at once, see each other's cursors, and run Python, JavaScript and Java in isolated containers whose output everyone sees.
 
-![Two people editing a project, with a shared run result](docs/images/workspace-light.png)
+![Two people editing the same file, then running it](docs/images/demo.gif)
 
 - **Editing together**: conflict-free with Yjs, across any number of server instances, and it keeps working while you are offline
 - **Presence**: named cursors and selections, who is here, and who is in which file
@@ -15,6 +15,7 @@ A collaborative code editor. Several people edit the same files at once, see eac
 <details>
 <summary>More screenshots</summary>
 
+![Light theme](docs/images/workspace-light.png)
 ![Dark theme](docs/images/workspace-dark.png)
 ![Version history](docs/images/history.png)
 ![Sign-in page](docs/images/sign-in.png)
@@ -82,6 +83,10 @@ docker compose exec server node dist/db/seed.js
 Open <http://localhost:8080> and sign in as `ada@example.com` (owner), `lin@example.com` (editor) or `sam@example.com` (viewer) with the `SEED_PASSWORD` from `.env`. For two people at once, use a second browser or a private window.
 
 API documentation: <http://localhost:8080/api/docs>. To run more servers: `docker compose up --wait --scale server=3`.
+
+### Host the demo
+
+The last stage of `deploy/Dockerfile` puts everything except the worker in one container that fits a free 512 MB server. Visitors can enter as guests, running code is turned off, and every restart begins with an empty database. On [Render](https://render.com), choose New, then Blueprint, and pick this repository; `render.yaml` does the rest.
 
 ### Develop
 
@@ -163,7 +168,7 @@ Containers share the host's kernel, so this stops misbehaving programs but not a
 
 ## Tests
 
-109 unit and integration tests and 7 end-to-end tests. Statement coverage from the first group is 77%: above 87% in each area of the server's logic, and 6% in the web app's `lib`, which the browser tests exercise instead without being counted.
+112 unit and integration tests and 8 end-to-end tests. Statement coverage from the first group is 77%: above 87% in each area of the server's logic, and 6% in the web app's `lib`, which the browser tests exercise instead without being counted.
 
 - **Server**: real sockets against two instances sharing PostgreSQL and Redis, covering convergence, offline edits, roles, revocation and impersonation
 - **Worker**: real containers, including hostile programs
@@ -183,7 +188,7 @@ GitHub import and push are tested against a local stand-in for GitHub's API.
 - Yjs keeps a trace of deleted text, so documents grow. A project stops accepting edits at 8 MB.
 - Images and other binary files are not supported.
 - No email, so there is no address verification or password reset.
-- Not deployed publicly. It runs locally or on any Docker host.
+- The hosted demo cannot run code, because that needs a Docker host of its own.
 
 ## Roadmap
 

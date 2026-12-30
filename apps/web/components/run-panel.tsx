@@ -20,18 +20,39 @@ export function RunPanel({
   error,
   stdin,
   canEdit,
+  runningOff,
   onStdin,
 }: {
   runs: Run[];
   error: unknown;
   stdin: string;
   canEdit: boolean;
+  runningOff: boolean;
   onStdin: (value: string) => void;
 }) {
   const [picked, setPicked] = useState<{ id: string; newest?: string } | null>(null);
   const newest = runs[0];
   // Show an older run only until a new one starts.
   const run = (picked?.newest === newest?.id && runs.find((r) => r.id === picked?.id)) || newest;
+
+  if (runningOff) {
+    return (
+      <section aria-label="Results" className="h-full space-y-2 overflow-auto bg-panel px-4 py-3">
+        <p className="font-semibold">Running code is turned off in this demo</p>
+        <p className="max-w-[70ch] text-muted">
+          Each run needs its own locked-down container, which this free server cannot provide.{' '}
+          <a
+            className="font-semibold text-action underline"
+            href="https://github.com/AryanPallapu/codesync-platform#readme"
+            target="_blank"
+            rel="noreferrer"
+          >
+            See it working on GitHub
+          </a>
+        </p>
+      </section>
+    );
+  }
 
   return (
     <section aria-label="Results" className="grid h-full min-h-0 grid-rows-[1fr_auto] bg-panel">
