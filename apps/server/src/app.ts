@@ -36,7 +36,7 @@ export interface App extends Services {
 /** Wire everything together. Closing `http` releases every resource opened here. */
 export async function createApp(config: Config): Promise<App> {
   const http = Fastify({
-    trustProxy: config.TRUSTED_PROXIES || false,
+    trustProxy: (_address, hop) => hop < config.TRUSTED_PROXIES,
     logger:
       config.NODE_ENV === 'test'
         ? false
@@ -71,7 +71,7 @@ export async function createApp(config: Config): Promise<App> {
   await http.register(cookie);
   await http.register(rateLimit, {
     global: true,
-    max: 600,
+    max: config.REQUESTS_PER_MINUTE,
     timeWindow: '1 minute',
     redis,
     hook: 'preHandler',

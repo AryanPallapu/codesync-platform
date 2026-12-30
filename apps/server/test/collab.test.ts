@@ -85,7 +85,7 @@ describe('editing together', () => {
 
   it('uploads edits made while disconnected', async () => {
     const sockets: WebSocket[] = [];
-    const a = await owner.join(project.id, {
+    const a: Awaited<ReturnType<Person['join']>> = await owner.join(project.id, {
       open: (url: string): WebSocket => {
         const socket: WebSocket = openSocket(url, owner.token);
         sockets.push(socket);
@@ -115,7 +115,7 @@ describe('access', () => {
     ]);
   });
 
-  it.each([
+  it.each<[string, number, () => string]>([
     ['somebody without access', CloseCode.Forbidden, () => guest.token],
     ['an invalid session', CloseCode.Unauthorized, () => 'nonsense'],
   ])('turns away %s', async (_who, code, token) => {

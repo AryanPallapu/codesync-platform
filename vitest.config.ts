@@ -11,7 +11,8 @@ export default defineConfig({
         'apps/web/lib/**',
       ],
       // Process entry points, exercised by the end-to-end tests instead.
-      exclude: ['**/index.ts', '**/seed.ts', 'packages/shared/src/index.ts.map'],
+      exclude: ['apps/*/src/index.ts', '**/seed.ts', '**/migrate.ts'],
+      thresholds: { statements: 75 },
       reporter: ['text', 'json-summary', 'html'],
     },
     projects: [
@@ -31,7 +32,12 @@ export default defineConfig({
         },
       },
       {
-        test: { name: 'worker', include: ['apps/worker/test/**/*.test.ts'], testTimeout: 60_000 },
+        test: {
+          name: 'worker',
+          globalSetup: ['apps/server/test/global-setup.ts'],
+          include: ['apps/worker/test/**/*.test.ts'],
+          testTimeout: 60_000,
+        },
       },
     ],
   },

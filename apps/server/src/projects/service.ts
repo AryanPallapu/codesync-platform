@@ -162,7 +162,10 @@ export class ProjectService {
     });
     await this.hub.withRoom(projectId, (room) => {
       for (const id of removed) setText(room.text(id), '');
-      for (const { path, content } of wanted) setText(room.text(ids.get(path)!), content);
+      // Editors count a line break as one character, so stored text must too.
+      for (const { path, content } of wanted) {
+        setText(room.text(ids.get(path)!), content.replace(/\r\n?/g, '\n'));
+      }
     });
     await this.hub.emit(projectId, { type: 'files' });
   }

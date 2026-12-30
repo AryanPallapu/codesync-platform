@@ -15,6 +15,7 @@ const schema = z.object({
   LOG_LEVEL: z.string().default('info'),
   /** Overridden by tests, which use a local stand-in. */
   GITHUB_API_URL: z.url().default('https://api.github.com'),
+  REQUESTS_PER_MINUTE: z.coerce.number().default(600),
   RUNS_PER_MINUTE: z.coerce.number().default(20),
   AUTH_ATTEMPTS_PER_MINUTE: z.coerce.number().default(10),
 });

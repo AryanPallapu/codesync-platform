@@ -60,6 +60,8 @@ export class RoomClient {
       if (this.awareness.getLocalState()) this.sendAwarenessFor([this.options.doc.clientID]);
     };
     socket.onmessage = ({ data }) => this.receive(new Uint8Array(data as ArrayBuffer));
+    // A close event always follows. Without a handler, Node treats the error as fatal.
+    socket.onerror = () => {};
     socket.onclose = ({ code }) => this.handleClose(code);
   }
 

@@ -38,7 +38,7 @@ beforeAll(async () => {
 beforeEach(() => {
   commits = [];
   files = new Map([
-    ['main.py', Buffer.from('print("hé")\n')],
+    ['main.py', Buffer.from('print("hé")\r\n')],
     ['logo.png', Buffer.from([0x89, 0x50, 0, 0])],
     ['weird:name.txt', Buffer.from('x')],
   ]);
