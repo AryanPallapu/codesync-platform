@@ -74,7 +74,7 @@ export function SignIn({ notice }: { notice?: string }) {
             }}
           >
             <h2 className="text-2xl font-bold">{creating ? 'Create an account' : 'Sign in'}</h2>
-            {notice && <p className="text-muted">{notice}</p>}
+            {notice && !features.data?.guests && <p className="text-muted">{notice}</p>}
             {creating && (
               <Field label="Name" name="name" autoComplete="name" required maxLength={60} />
             )}

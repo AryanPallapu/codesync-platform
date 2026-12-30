@@ -4,6 +4,8 @@
 
 A collaborative code editor. Several people edit the same files at once, see each other's cursors, and run Python, JavaScript and Java in isolated containers whose output everyone sees.
 
+**[Try the live demo](https://codesync-hbes.onrender.com)** as a guest, and open the invitation link in a private window to be two people at once. It runs on a free server, so the first visit can take a minute, and running code is turned off there. This recording shows it on:
+
 ![Two people editing the same file, then running it](docs/images/demo.gif)
 
 - **Editing together**: conflict-free with Yjs, across any number of server instances, and it keeps working while you are offline
