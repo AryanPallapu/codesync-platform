@@ -1,0 +1,120 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/atkinson-hyperlegible-next/index.css';
+@import '@fontsource-variable/atkinson-hyperlegible-mono/index.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * The interface stays in one cool ink family. Saturated colour belongs to people:
+ * cursors, avatars and the marks showing who is in which file.
+ */
+:root {
+  --page: #ffffff;
+  --panel: #f1f4f9;
+  --raised: #ffffff;
+  --line: #d3dae6;
+  --text: #17203a;
+  --muted: #56617c;
+  --action: #2745b8;
+  --action-hover: #1d3595;
+  --on-action: #ffffff;
+  --good: #1a7348;
+  --bad: #b3261e;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --page: #171d30;
+  --panel: #1e263d;
+  --raised: #28324e;
+  --line: #38435f;
+  --text: #e6ebf7;
+  --muted: #a5b0ca;
+  --action: #9db1ff;
+  --action-hover: #bccaff;
+  --on-action: #131a30;
+  --good: #7ad3a4;
+  --bad: #ff9d94;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-on-action: var(--on-action);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  /* Designed so that 0/O and 1/l/I cannot be confused, which matters in shared code. */
+  --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    background: var(--page);
+    color: var(--text);
+    font-family: var(--font-sans);
+  }
+  :focus-visible {
+    outline: 2px solid var(--action);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  dialog::backdrop {
+    background: rgb(15 20 38 / 0.5);
+  }
+}
+
+@layer components {
+  .button {
+    @apply inline-flex min-h-9 items-center justify-center gap-2 rounded border border-line bg-raised px-3 text-[0.9375rem] whitespace-nowrap text-text hover:border-muted disabled:opacity-50;
+  }
+  .button-primary {
+    @apply border-action bg-action font-semibold text-on-action hover:border-action-hover hover:bg-action-hover;
+  }
+  .icon-button {
+    @apply inline-flex size-9 shrink-0 items-center justify-center rounded text-muted hover:bg-panel hover:text-text disabled:opacity-40;
+  }
+  .field {
+    @apply min-h-10 w-full rounded border border-line bg-page px-3 text-base text-text placeholder:text-muted;
+  }
+}
+
+/* Remote selections and cursors in the editor; the colour is set per person. */
+.remote-selection {
+  background: color-mix(in srgb, var(--person) 28%, transparent);
+}
+.remote-cursor {
+  position: relative;
+  border-left: 2px solid var(--person);
+  margin-left: -1px;
+}
+.remote-cursor::after {
+  content: var(--person-name);
+  position: absolute;
+  z-index: 10;
+  bottom: 100%;
+  left: -2px;
+  padding: 0 5px;
+  border-radius: 3px 3px 3px 0;
+  background: var(--person);
+  color: #fff;
+  font: 600 11px/16px var(--font-sans);
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* Nothing is above the first line, so its label goes underneath. */
+.remote-cursor-below::after {
+  top: 100%;
+  bottom: auto;
+  border-radius: 0 3px 3px 3px;
+}
